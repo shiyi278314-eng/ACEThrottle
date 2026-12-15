@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ACEThrottle v1.1 — 使用教程与安全说明</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #dde3ea;
+      --border-strong: #c7d2df;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --brand: #1d4ed8;
+      --brand-hover: #1e40af;
+      --brand-soft: #eff6ff;
+      --ink-dark: #182230;
+      --ink-code: #e2e8f0;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --warn-border: #fcd34d;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --radius-sm: 6px;
+      --radius: 10px;
+      --font-sans: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "Cascadia Code", "Consolas", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      color-scheme: light;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--brand);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    /* 顶部栏 */
+    .topbar {
+      background: var(--ink-dark);
+      color: #ffffff;
+      border-bottom: 1px solid #283649;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 24px 32px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: end;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .version-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.22);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #bfdbfe;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .hero-desc {
+      margin: 0;
+      max-width: 62ch;
+      color: #cbd5e1;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .hero-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .spec-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      min-width: 112px;
+    }
+
+    .spec-chip strong {
+      display: block;
+      font-size: 14px;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .spec-chip span {
+      display: block;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    /* 主体两栏布局 */
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .toc {
+      position: sticky;
+      top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .toc-title {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .toc ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .toc a {
+      display: block;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .toc a:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .toc a.active {
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-lead {
+      margin: 0 0 20px;
+      color: var(--text-secondary);
+      max-width: 68ch;
+    }
+
+    /* 对比矩阵与原则 */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .tag-ok {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .tag-blue {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .boundary-box {
+      background: var(--surface-muted);
+      border-left: 3px solid var(--ok);
+      padding: 14px 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .boundary-box strong {
+      color: var(--text);
+    }
+
+    /* 步骤列表 */
+    .steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .step-body h3 {
+      margin: 0 0 4px;
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+
+    .step-body p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .callout-warn {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      color: #78350f;
+    }
+
+    /* 交互式 CPU 绑核选择器 */
+    .core-lab {
+      margin-top: 22px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface-muted);
+      padding: 18px 20px;
+    }
+
+    .core-lab-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .core-lab-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .core-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: #e5ebf2;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--brand);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .core-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+      gap: 6px;
+      margin: 14px 0;
+    }
+
+    .core-cell {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      border-radius: 5px;
+      padding: 7px 4px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .core-cell:hover {
+      border-color: var(--brand);
+    }
+
+    .core-cell.selected {
+      background: var(--ink-dark);
+      border-color: var(--ink-dark);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .core-cell small {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      opacity: 0.78;
+      margin-top: 2px;
+    }
+
+    .core-result {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+
+    .cmd-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ink-dark);
+      color: var(--ink-code);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .copy-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* 终端日志示例 */
+    .terminal {
+      background: var(--ink-dark);
+      color: var(--ink-code);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      overflow-x: auto;
+      margin: 12px 0 0;
+    }
+
+    .terminal .ok { color: #4ade80; }
+    .terminal .dim { color: #94a3b8; }
+
+    /* 验证方式三列 */
+    .verify-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .verify-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      background: var(--surface-muted);
+    }
+
+    .verify-box h3 {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+    }
+
+    .verify-box p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    /* 卸载两列 */
+    .uninstall-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .danger-note {
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 13.5px;
+    }
+
+    /* FAQ 原生手风琴 */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    details[open] {
+      border-color: var(--border-strong);
+    }
+
+    summary {
+      list-style: none;
+      padding: 14px 16px;
+      font-weight: 600;
+      font-size: 14.5px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      user-select: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 18px;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+
+    details[open] summary::after {
+      content: "−";
+      color: var(--brand);
+    }
+
+    .faq-body {
+      padding: 0 16px 15px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      border-top: 1px solid var(--surface-muted);
+    }
+
+    .faq-body p {
+      margin: 8px 0 0;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: #eef2f6;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #0f172a;
+    }
+
+    .hash-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hash-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .hash-row .copy-btn-light {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .hash-row .copy-btn-light:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px 36px;
+      color: var(--text-muted);
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media (max-width: 860px) {
+      .topbar-inner {
+        grid-template-columns: 1fr;
+      }
+      .hero-specs {
+        justify-content: flex-start;
+      }
+      .shell {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .toc {
+        position: static;
+      }
+      .toc ul {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .verify-grid, .uninstall-grid {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="brand-row">
+          <h1 class="brand-title">ACEThrottle</h1>
+          <span class="version-pill">v1.1.0</span>
+        </div>
+        <p class="hero-desc">
+          面向 Windows 10/11 的一次性部署工具：将腾讯 ACE 反作弊进程限制在最低调度优先级与指定核心，缓解游戏卡顿与掉帧。装完一次开机自动生效，无需常驻托盘，无任何联网行为。
+        </p>
+      </div>
+      <div class="hero-specs" aria-label="核心规格">
+        <div class="spec-chip">
+          <strong>43 KB</strong>
+          <span>单文件安装包</span>
+        </div>
+        <div class="spec-chip">
+          <strong>零依赖</strong>
+          <span>Win10/11 x64 原生</span>
+        </div>
+        <div class="spec-chip">
+          <strong>0 联网</strong>
+          <span>开源可审计</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav class="toc" aria-label="页面目录">
+      <p class="toc-title">目录导航</p>
+      <ul>
+        <li><a href="#principle" class="active">原理与安全边界</a></li>
+        <li><a href="#install">安装步骤</a></li>
+        <li><a href="#core-picker">绑核策略怎么选</a></li>
+        <li><a href="#verify">确认是否生效</a></li>
+        <li><a href="#uninstall">完全卸载</a></li>
+        <li><a href="#faq">注意事项与 FAQ</a></li>
+      </ul>
+    </nav>
+
+    <main class="content">
+      <!-- 1. 原理与安全边界 -->
+      <section class="panel" id="principle">
+        <h2>它到底做了什么？</h2>
+        <p class="panel-lead">
+          对照开源项目 FuckACE 的核心能力精简重写，去掉托盘与附加功能，只做两件系统级调度配置：注册表出生即限速 + 后台低开销差异守护。
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>管控对象</th>
+                <th>进程范围</th>
+                <th>施加的系统属性</th>
+                <th>生效方式</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>ACE 反作弊进程</strong></td>
+                <td><code>SGuard64.exe</code>、<code>SGuardSvc64.exe</code>、<code>ACE-Tray.exe</code>、<code>ACE-Service64.exe</code></td>
+                <td>
+                  <span class="tag-ok">CPU Idle</span>
+                  <span class="tag-ok">效率模式</span>
+                  <span class="tag-ok">I/O 极低</span>
+                  <span class="tag-ok">内存极低</span>
+                  <span class="tag-ok">单核/指定核</span>
+                </td>
+                <td>IFEO 注册表（启动瞬间生效）+ 计划任务 SYSTEM 守护（仅状态漂移时写入）</td>
+              </tr>
+              <tr>
+                <td><strong>18 款常见 ACE 游戏</strong>（可选）</td>
+                <td>三角洲行动、无畏契约、英雄联盟、暗区突围：无限、DNF、鸣潮、CFHD 等</td>
+                <td>
+                  <span class="tag-blue">CPU High</span>
+                  <span class="tag-blue">I/O High</span>
+                </td>
+                <td>IFEO 注册表 <code>PerfOptions</code>（安装时可取消勾选跳过）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="boundary-box">
+          <strong>安全边界声明：</strong>绝不关闭或卸载反作弊，不修改游戏与 ACE 的任何文件，不读写进程内存，不注入 DLL，不加载内核驱动，不发起任何网络连接。程序部署在受系统保护的 <code>C:\Program Files\ACEThrottle\</code> 目录，支持通过控制面板一键彻底卸载。
+        </div>
+      </section>
+
+      <!-- 2. 安装步骤 -->
+      <section class="panel" id="install">
+        <h2>三步完成安装</h2>
+        <p class="panel-lead">
+          直接运行 <code>ACEThrottle_Setup_v1.1.exe</code> 即可，全程约 1 分钟。后续修改选项也无需先卸载，重新点一次安装会自动覆盖。
+        </p>
+
+        <ol class="steps">
+          <li class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <h3>双击打开安装包并通过系统提示</h3>
+              <p>双击 <code>ACEThrottle_Setup_v1.1.exe</code>，在管理员权限（UAC）弹窗中点击「是」。</p>
+              <div class="callout-warn">
+                <strong>若遇到 Windows 蓝色拦截弹窗（“已保护你的电脑”）：</strong>本工具未购买商业数字签名，系统会默认提示未知发布者。点击窗口左侧的<strong>「更多信息」</strong>，再点击<strong>「仍要运行」</strong>即可。
+              </div>
+            </div>
+          </li>
+
+          <li class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <h3>按需选择游戏提权与绑核策略</h3>
+              <p>普通用户直接保持默认即可（提升 18 款游戏优先级 + 绑定最后一个逻辑核心）。如果你使用 4~6 核 CPU，或开游戏时同时直播/开语音，请参考下方交互选择器调整。</p>
+            </div>
+          </li>
+
+          <li class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <h3>点击「一键安装 / 更新」，完成后直接关闭窗口</h3>
+              <p>等待 1~2 秒看到绿色状态 <strong>● 运行中</strong> 和安装完成弹窗即可关掉程序。以后每次开机自动在后台静默生效，不需要每次进游戏前手动打开。</p>
+            </div>
+          </li>
+        </ol>
+
+        <!-- 交互式 CPU 绑核选择器 -->
+        <div class="core-lab" id="core-picker">
+          <div class="core-lab-head">
+            <h3>交互式 CPU 绑核参考（点选体验）</h3>
+            <div class="core-controls">
+              <div class="seg-group" role="group" aria-label="选择本机逻辑核心数">
+                <button type="button" class="seg-btn" data-cores="8">8 核</button>
+                <button type="button" class="seg-btn" data-cores="12">12 核</button>
+                <button type="button" class="seg-btn active" data-cores="16">16 核</button>
+                <button type="button" class="seg-btn" data-cores="24">24 核</button>
+              </div>
+              <div class="seg-group" role="group" aria-label="选择绑核策略">
+                <button type="button" class="seg-btn active" data-mode="last">最后 1 核（推荐）</button>
+                <button type="button" class="seg-btn" data-mode="last2">最后 2 核</button>
+                <button type="button" class="seg-btn" data-mode="off">不绑核</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="core-grid" id="coreGrid" aria-label="逻辑核心可视化"></div>
+
+          <div class="core-result">
+            <div id="coreAdvice"></div>
+            <div class="cmd-inline">
+              <span id="coreCmd">ACEThrottle.exe install --cores last</span>
+              <button type="button" class="copy-btn" data-copy-target="coreCmd">复制命令</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 确认是否生效 -->
+      <section class="panel" id="verify">
+        <h2>如何确认已经生效？</h2>
+        <p class="panel-lead">
+          启动任意一款带 ACE 的游戏后，可用以下三种方式任选其一核对效果：
+        </p>
+
+        <div class="verify-grid">
+          <div class="verify-box">
+            <h3>1. 安装包内查看</h3>
+            <p>重新打开安装包，点击<strong>「刷新当前状态」</strong>，底部日志中的“当前 ACE 进程”会列出 <code>SGuard64.exe</code> 并显示 <code>优先级=Idle</code>。</p>
+          </div>
+          <div class="verify-box">
+            <h3>2. 任务管理器核对</h3>
+            <p>切到「详细信息」找到 <code>SGuard64.exe</code>，右键看优先级为<strong>低</strong>、相关性仅勾选最后核心；在「进程」页可看到绿色叶子<strong>效率模式</strong>。</p>
+          </div>
+          <div class="verify-box">
+            <h3>3. 查看运行日志</h3>
+            <p>用记事本打开 <code>C:\Program Files\ACEThrottle\watcher.log</code>，五项全为 <code>ok</code> 即已完整限制。</p>
+          </div>
+        </div>
+
+        <pre class="terminal" aria-label="正常生效日志示例"><span class="dim">2026-12-15 20:10:03</span> start v1.1 pid=4812 cores=16 affinity=core15 debugPriv=<span class="ok">ok</span>
+<span class="dim">2026-12-15 20:12:19</span> pid=19420 name=SGuard64.exe pri=<span class="ok">ok</span> aff=<span class="ok">ok</span> eff=<span class="ok">ok</span> io=<span class="ok">ok</span> mem=<span class="ok">ok</span></pre>
+      </section>
+
+      <!-- 4. 完全卸载 -->
+      <section class="panel" id="uninstall">
+        <h2>如何完全卸载？</h2>
+        <p class="panel-lead">
+          两种方式效果完全一致：自动结束并删除开机计划任务、清理全部注册表项、恢复正在运行的 ACE 进程调度属性，并删除安装目录。
+        </p>
+
+        <div class="uninstall-grid">
+          <div class="verify-box">
+            <h3>方式 A：通过安装包卸载（推荐）</h3>
+            <p>双击 <code>ACEThrottle_Setup_v1.1.exe</code> → 点击红色按钮<strong>「完全卸载并恢复」</strong> → 弹窗点「是」即可。</p>
+          </div>
+          <div class="verify-box">
+            <h3>方式 B：通过 Windows 设置卸载</h3>
+            <p>打开 Windows <strong>设置 → 应用 → 安装的应用</strong>（或控制面板「卸载程序」），找到 <strong>ACEThrottle</strong> 直接点「卸载」。</p>
+          </div>
+        </div>
+
+        <div class="danger-note">
+          <strong>请勿直接手动删除 <code>C:\Program Files\ACEThrottle</code> 文件夹：</strong>直接删文件不会清理开机计划任务和 IFEO 注册表，务必使用上述任意一种正规卸载方式。
+        </div>
+      </section>
+
+      <!-- 5. 注意事项与 FAQ -->
+      <section class="panel" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">注意事项与常见问题</h2>
+        <p class="panel-lead">
+          使用前请重点关注以下 5 条说明，遇到异常可按对应方案一键调整。
+        </p>
+
+        <div class="faq-list">
+          <details open>
+            <summary>1. 使用本工具会不会导致游戏封号？</summary>
+            <div class="faq-body">
+              <p>本工具不关闭反作弊、不改游戏文件、不读写进程内存，仅调用 Windows 公开的系统优先级调度 API（与开源项目 FuckACE 相同）。但反作弊判定规则由游戏厂商单方面掌握，任何第三方工具都无法承诺绝对零风险，请自行评估、低调使用。</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>2. 装完后游戏掉线、报错或反作弊初始化超时怎么办？</summary>
+            <div class="faq-body">
+              <p>在 4~6 核 CPU 或少数对反作弊心跳敏感的游戏中，把 ACE 锁死在单个逻辑核心上可能引发扫描超时。重新打开安装包，将绑核策略改为<strong>「绑定最后 2 个逻辑核心」</strong>或<strong>「不绑核」</strong>，再点一次「一键安装 / 更新」覆盖即可。</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>3. 开游戏后语音软件（KOOK / YY / Discord）或直播推流变卡？</summary>
+            <div class="faq-body">
+              <p>默认勾选的“提升 18 个游戏进程优先级（High）”会让游戏优先占用 CPU，在 CPU 满载时可能挤压语音或 OBS 推流。重新打开安装包，<strong>取消勾选</strong>该项，再点一次「一键安装 / 更新」即可只限制 ACE、不动游戏优先级。</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>4. 杀毒软件报毒拦截，如何校验文件未被篡改？</summary>
+            <div class="faq-body">
+              <p>因未购买商业签名且涉及计划任务与注册表写入，部分安全软件可能误报。可对照下方 v1.1 官方 SHA-256 校验值核对，或直接审计同目录源码（<code>ACEThrottle.cs</code> / <code>Installer.cs</code>）后添加信任：</p>
+              <div class="hash-list">
+                <div class="hash-row">
+                  <span>ACEThrottle_Setup_v1.1.exe: <code id="hSetup">21FBA48EAFAA9A092DF7C333C1831F69128B82695B11A572880D4824485C0BB4</code></span>
+                  <button type="button" class="copy-btn-light" data-copy-target="hSetup">复制</button>
+                </div>
+                <div class="hash-row">
+                  <span>ACEThrottle.exe: <code id="hCli">E1D858B0ACCEF3746CD88174EBFD087A372C746D7335580959FA59267629D3FA</code></span>
+                  <button type="button" class="copy-btn-light" data-copy-target="hCli">复制</button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details>
+            <summary>5. 日志里出现 <code>open=FAIL(5)</code> 是失败了吗？</summary>
+            <div class="faq-body">
+              <p>错误码 <code>5</code> 表示拒绝访问，说明某款游戏的 ACE 内核驱动拦截了外部进程修改其运行时属性。即使出现此记录，安装时写入的<strong>注册表 IFEO（Idle CPU / VeryLow IO）</strong>依然会在 ACE 进程创建的瞬间生效，不影响正常游玩。</p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>ACEThrottle v1.1 · Windows 10/11 x64</span>
+    <span>本地纯静态说明书，无需联网即可阅读</span>
+  </footer>
+
+  <script>
+    (function () {
+      let totalCores = 16;
+      let mode = "last";
+      let selectedSet = new Set([15]);
+
+      const coreGrid = document.getElementById("coreGrid");
+      const coreAdvice = document.getElementById("coreAdvice");
+      const coreCmd = document.getElementById("coreCmd");
+
+      function applyPreset() {
+        selectedSet.clear();
+        if (mode === "last") {
+          selectedSet.add(totalCores - 1);
+        } else if (mode === "last2") {
+          selectedSet.add(totalCores - 2);
+          selectedSet.add(totalCores - 1);
+        }
+      }
+
+      function renderCores() {
+        coreGrid.innerHTML = "";
+        for (let i = 0; i < totalCores; i++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "core-cell" + (selectedSet.has(i) ? " selected" : "");
+          const isAce = selectedSet.has(i);
+          btn.innerHTML = "C" + i + "<small>" + (isAce ? "ACE" : "游戏") + "</small>";
+          btn.addEventListener("click", function () {
+            mode = "custom";
+            document.querySelectorAll("[data-mode]").forEach(function (b) { b.classList.remove("active"); });
+            if (selectedSet.has(i)) {
+              selectedSet.delete(i);
+            } else {
+              selectedSet.add(i);
+            }
+            renderCores();
+          });
+          coreGrid.appendChild(btn);
+        }
+
+        const list = Array.from(selectedSet).sort(function (a, b) { return a - b; });
+        if (list.length === 0) {
+          coreAdvice.innerHTML = "当前策略：<strong>不绑核</strong>（仅降为 Idle 优先级 + 效率模式 + 极低 I/O 与内存）";
+          coreCmd.textContent = "ACEThrottle.exe install --cores off";
+        } else if (mode === "last") {
+          coreAdvice.innerHTML = "当前策略：将 ACE 限制在最后一个逻辑核心 <strong>核心 " + list[0] + "</strong>（其余核心留给游戏）";
+          coreCmd.textContent = "ACEThrottle.exe install --cores last";
+        } else {
+          coreAdvice.innerHTML = "当前策略：将 ACE 限制在 <strong>核心 " + list.join(", ") + "</strong>（在安装包中选「自定义」填入 <code>" + list.join(",") + "</code>）";
+          coreCmd.textContent = "ACEThrottle.exe install --cores " + list.join(",");
+        }
+      }
+
+      document.querySelectorAll("[data-cores]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          totalCores = parseInt(btn.getAttribute("data-cores"), 10);
+          document.querySelectorAll("[data-cores]").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          if (mode === "custom") {
+            mode = "last";
+            document.querySelectorAll("[data-mode]").forEach(function (b) {
+              b.classList.toggle("active", b.getAttribute("data-mode") === "last");
+            });
+          }
+          applyPreset();
+          renderCores();
+        });
+      });
+
+      document.querySelectorAll("[data-mode]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          mode = btn.getAttribute("data-mode");
+          document.querySelectorAll("[data-mode]").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          applyPreset();
+          renderCores();
+        });
+      });
+
+      // 复制按钮
+      document.querySelectorAll("[data-copy-target]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = document.getElementById(btn.getAttribute("data-copy-target"));
+          if (!target) return;
+          const text = target.textContent.trim();
+          const done = function () {
+            const orig = btn.textContent;
+            btn.textContent = "已复制";
+            setTimeout(function () { btn.textContent = orig; }, 1400);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(function () {
+              fallbackCopy(text);
+              done();
+            });
+          } else {
+            fallbackCopy(text);
+            done();
+          }
+        });
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      // 目录滚动高亮
+      const tocLinks = Array.from(document.querySelectorAll(".toc a"));
+      const sections = tocLinks
+        .map(function (a) { return document.querySelector(a.getAttribute("href")); })
+        .filter(Boolean);
+
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              tocLinks.forEach(function (a) {
+                a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id);
+              });
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px" });
+        sections.forEach(function (sec) { io.observe(sec); });
+      }
+
+      applyPreset();
+      renderCores();
+    })();
+  </script>
+</body>
+</html>

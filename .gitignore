@@ -1,0 +1,5 @@
+# 二进制发布产物统一通过 GitHub Releases 分发
+*.exe
+*.zip
+*.pdb
+*.log
